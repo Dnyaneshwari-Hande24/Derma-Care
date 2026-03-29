@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DermaCare AI | Skin Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+  <div id="pageLoader" class="page-loader">
+    <div class="loader-ring"></div>
+    <p>DermaCare AI is loading...</p>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar navbar-glass" id="mainNavbar">
+      <div class="container-fluid px-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <a href="/" class="brand-logo">
+            <span class="logo-dot"></span>
+            <strong>DermaCare AI</strong>
+          </a>
+          <nav class="nav-links d-none d-lg-flex align-items-center gap-4">
+            <a href="#home" data-i18n-nav="home">Home</a>
+            <a href="#features" data-i18n-nav="features">Features</a>
+            <a href="/history" data-i18n-nav="history">History</a>
+            <a href="#about" data-i18n-nav="about">About</a>
+          </nav>
+          <div class="nav-actions d-flex align-items-center gap-3">
+            <button id="themeToggle" class="theme-toggle btn btn-sm btn-glow">
+              <i class="fas fa-moon"></i>
+            </button>
+            <select id="languageSelector" class="form-select form-select-sm language-select">
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="mr">Marathi</option>
+            </select>
+            <a href="/history" class="btn btn-outline-light btn-sm">History</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-section" id="home">
+        <div class="hero-backdrop"></div>
+        <div class="hero-particles">
+          <span class="particle"></span>
+          <span class="particle"></span>
+          <span class="particle"></span>
+          <span class="particle"></span>
+          <span class="particle"></span>
+        </div>
+        <div class="container-lg hero-content">
+          <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-up" data-aos-duration="900">
+              <p class="eyebrow">Premium AI Dermatology Assistant</p>
+              <h1>AI Skin Disease Detection & Smart Assistant</h1>
+              <p class="lead">
+                Upload a skin image and get instant AI-powered prediction, risk analysis,
+                skincare guidance, and dermatologist recommendations.
+              </p>
+              <div class="hero-actions d-flex flex-wrap gap-3 mt-4">
+                <a href="#uploadCard" class="btn btn-primary btn-lg">Analyze My Skin</a>
+                <a href="#features" class="btn btn-soft">Why DermaCare?</a>
+              </div>
+            </div>
+            <div class="col-lg-6 text-center" data-aos="fade-left" data-aos-duration="900">
+              <div class="glow-ring p-4">
+                <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=700&q=80"
+                  alt="AI Dermatology" class="hero-image" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="upload-section" id="uploadCard">
+        <div class="container-lg">
+          <div class="row align-items-center gy-5">
+            <div class="col-lg-6" data-aos="fade-right" data-aos-duration="900">
+              <div class="glass-panel upload-panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="eyebrow">Upload Image</p>
+                    <h2 data-i18n-key="upload_image_title">Upload your skin image</h2>
+                  </div>
+                  <span class="badge bg-info">AI Ready</span>
+                </div>
+                <form id="analyzeForm" action="/predict" method="POST" enctype="multipart/form-data">
+                  <div id="dropArea" class="drop-area">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <p id="dropMessage">Drag & drop your image here or click to browse</p>
+                    <small>Supported: JPG, PNG, WEBP up to 5MB</small>
+                    <input id="skinInput" type="file" name="image" accept="image/png, image/jpeg, image/webp" hidden />
+                  </div>
+                  <div id="previewPanel" class="preview-panel d-none mt-3">
+                    <div class="preview-thumb mb-2" style="max-height: 200px; overflow: hidden; border-radius: 10px;">
+                      <img id="previewImage" src="" alt="Preview" style="width: 100%; object-fit: cover;" />
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                      <p id="previewName" class="preview-name mb-0 text-truncate" style="max-width: 200px;"></p>
+                      <button type="button" id="removeImage" class="btn btn-sm btn-link text-danger p-0">Remove
+                        image</button>
+                    </div>
+                  </div>
+                  <div id="qualityWarning" class="alert alert-warning d-none mt-3" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i><span id="qualityText"></span>
+                  </div>
+                  <div id="errorMessage" class="alert alert-danger d-none mt-3" role="alert"></div>
+                  <div class="d-flex flex-column flex-sm-row gap-3 align-items-center mt-4">
+                    <button id="analyzeButton" type="submit" class="btn btn-primary btn-xl">
+                      <span class="button-text" data-i18n-key="analyze">Analyze Now</span>
+                      <span class="spinner-border spinner-border-sm text-white d-none ms-2" role="status"></span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left" data-aos-duration="900">
+              <div class="glass-panel stats-panel">
+                <div class="row g-3">
+                  <div class="col-6 col-sm-3 col-lg-3">
+                    <div class="stat-card text-center p-3">
+                      <h3 class="counter mb-0">34</h3>
+                      <p class="small text-muted mb-0">Classes</p>
+                    </div>
+                  </div>
+                  <div class="col-6 col-sm-3 col-lg-3">
+                    <div class="stat-card text-center p-3">
+                      <h3 class="counter mb-0">98%</h3>
+                      <p class="small text-muted mb-0">Accuracy</p>
+                    </div>
+                  </div>
+                  <div class="col-6 col-sm-3 col-lg-3">
+                    <div class="stat-card text-center p-3">
+                      <h3 class="counter mb-0">15K</h3>
+                      <p class="small text-muted mb-0">Analyses</p>
+                    </div>
+                  </div>
+                  <div class="col-6 col-sm-3 col-lg-3">
+                    <div class="stat-card text-center p-3">
+                      <h3 class="counter mb-0">&lt; 1s</h3>
+                      <p class="small text-muted mb-0">Response</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="feature-cards mt-4 d-flex flex-column gap-3">
+                  <div class="feature-card d-flex align-items-center gap-3 p-3">
+                    <i class="fas fa-bolt text-primary"></i>
+                    <div>
+                      <h6 class="mb-0">Fast Detection</h6>
+                      <p class="small text-muted mb-0">Instant AI-driven insights.</p>
+                    </div>
+                  </div>
+                  <div class="feature-card d-flex align-items-center gap-3 p-3">
+                    <i class="fas fa-shield-alt text-success"></i>
+                    <div>
+                      <h6 class="mb-0">Secure & Private</h6>
+                      <p class="small text-muted mb-0">Your skin data remains private.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-section">
+      <div class="container-lg">
+        <div class="row gy-4">
+          <div class="col-md-4">
+            <h5>DermaCare AI</h5>
+            <p>AI-based skin health insights with premium design and trusted guidance.</p>
+          </div>
+          <div class="col-md-4">
+            <h5>Quick Links</h5>
+            <ul class="list-unstyled">
+              <li><a href="/" class="text-muted text-decoration-none">Home</a></li>
+              <li><a href="/history" class="text-muted text-decoration-none">History</a></li>
+            </ul>
+          </div>
+          <div class="col-md-4">
+            <h5>Disclaimer</h5>
+            <p class="small text-muted">This system provides AI-based preliminary analysis and is not a replacement for
+              professional medical advice.</p>
+          </div>
+        </div>
+        <div class="footer-bottom mt-5 pt-3 border-top">
+          <p class="mb-0">© 2026 DermaCare AI. Designed for premium healthcare experiences.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

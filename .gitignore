@@ -1,0 +1,5 @@
+Dataset/ 
+venv/ 
+*.h5 
+*.db 
+__pycache__/ 

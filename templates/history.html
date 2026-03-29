@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DermaCare AI | Prediction History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <div id="pageLoader" class="page-loader">
+      <div class="loader-ring"></div>
+      <p>Fetching your records...</p>
+    </div>
+
+    <div class="app-shell history-shell">
+      <main class="history-main w-100">
+        <header class="topbar navbar-glass" id="mainNavbar">
+          <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+              <a href="/" class="brand-logo small-logo">
+                <span class="logo-dot"></span>
+                <strong>DermaCare AI</strong>
+              </a>
+              <div class="d-none d-sm-block">
+                <p class="eyebrow mb-0">Record Management</p>
+                <h2 class="h5 mb-0">Prediction History</h2>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button id="themeToggle" class="theme-toggle btn btn-sm btn-glow"><i class="fas fa-moon"></i></button>
+              <a href="/" class="btn btn-primary btn-sm">Analyze New</a>
+              <form action="/clear_history" method="POST" onsubmit="return confirm('Clear all history permanentely?')">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Clear All</button>
+              </form>
+            </div>
+          </div>
+        </header>
+
+        <section class="history-content container py-5" style="margin-top: 80px;">
+          <div class="filters-grid mb-4 glass-panel p-3 d-flex flex-wrap gap-3 align-items-end" data-aos="fade-up">
+            <div class="filter-card flex-grow-1">
+              <label class="small text-muted mb-1">Search Records</label>
+              <input id="historySearch" type="search" class="form-control" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1);" placeholder="Search disease or date..." />
+            </div>
+            <div class="filter-card" style="width: 200px;">
+              <label class="small text-muted mb-1">Disease</label>
+              <select id="filterDisease" class="form-select" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1);">
+                <option value="all">All Conditions</option>
+                <option value="Non-skin disease">Non-skin</option>
+                <option value="Melanoma">Melanoma</option>
+                <option value="acne">Acne</option>
+                <!-- JS will ideally populate this or it can stay static for common ones -->
+              </select>
+            </div>
+            <div class="filter-card" style="width: 150px;">
+              <label class="small text-muted mb-1">Risk</label>
+              <select id="filterRisk" class="form-select" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1);">
+                <option value="all">All Risks</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-panel glass-panel p-0 overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+            <div class="table-responsive">
+              <table class="table history-table align-middle mb-0" style="color: var(--text-main);">
+                <thead style="background: rgba(255,255,255,0.03);">
+                  <tr>
+                    <th class="px-4 py-3 border-0">Date & Time</th>
+                    <th class="py-3 border-0">Preview</th>
+                    <th class="py-3 border-0">Disease</th>
+                    <th class="py-3 border-0">Confidence</th>
+                    <th class="py-3 border-0">Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  {% for item in history_items %}
+                  <tr data-disease="{{ item.disease }}" data-risk="{{ item.risk }}" data-confidence="{{ item.confidence }}" data-date="{{ item.date }}">
+                    <td class="px-4">
+                      <strong>{{ item.date }}</strong><br />
+                      <small class="text-muted">{{ item.time }}</small>
+                    </td>
+                    <td>
+                      <div class="table-thumb" style="width: 50px; height: 50px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                        <img src="/{{ item.image_path }}" alt="Thumbnail" style="width: 100%; height: 100%; object-fit: cover;" />
+                      </div>
+                    </td>
+                    <td>
+                        {% if item.disease == "Non-skin disease" %}
+                        No Skin Condition
+                        {% elif item.disease == "Unknown_Normal" %}
+                        Normal Skin
+                        {% else %}
+                        {{ item.disease }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                             <span class="small">{{ item.confidence }}%</span>
+                             <div class="progress flex-grow-1" style="height: 4px; background: rgba(255,255,255,0.05); width: 60px;">
+                                <div class="progress-bar bg-primary" style="width: {{ item.confidence }}%"></div>
+                             </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" style="background: {% if item.risk == 'High' %}rgba(248,113,113,0.15){% elif item.risk == 'Medium' %}rgba(251,191,36,0.15){% else %}rgba(52,211,153,0.15){% endif %}; color: {% if item.risk == 'High' %}#f87171{% elif item.risk == 'Medium' %}#fbbf24{% else %}#34d399{% endif %};">
+                            {{ item.risk }}
+                        </span>
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr>
+                    <td colspan="5" class="text-muted text-center py-5">
+                        <i class="fas fa-inbox d-block mb-3" style="font-size: 2rem; opacity: 0.3;"></i>
+                        No prediction records found.
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>
