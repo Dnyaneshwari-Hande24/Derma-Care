@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DermaCare AI | Track Progress</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+      .progress-page { padding-top: 100px; padding-bottom: 60px; min-height: 80vh; }
+      .timeline-card { background: var(--card-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 15px; margin-bottom: 15px; display: flex; gap: 15px; align-items: center; transition: transform 0.3s; }
+      .timeline-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+      .timeline-img { width: 80px; height: 80px; object-fit: cover; border-radius: 10px; }
+      .comparison-card { background: var(--card-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 30px; text-align: center; }
+      .comparison-box { background: rgba(0,0,0,0.1); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border-color); }
+      .comparison-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+      .status-badge { font-size: 1.1rem; padding: 10px 20px; border-radius: 30px; margin-top: -15px; display: inline-block; font-weight: 600; background: var(--bg-color); border: 1px solid var(--border-color); }
+      .status-success { color: var(--success); border-color: var(--success); box-shadow: 0 0 15px rgba(52, 211, 153, 0.2); }
+      .status-danger { color: var(--danger); border-color: var(--danger); box-shadow: 0 0 15px rgba(248, 113, 113, 0.2); }
+      .status-warning { color: var(--warning); border-color: var(--warning); box-shadow: 0 0 15px rgba(251, 191, 36, 0.2); }
+      .status-secondary { color: var(--text-muted); }
+      body:not(.light-mode) select option { background: var(--bg-color); color: var(--text-main); }
+      body.light-mode .timeline-card, body.light-mode .comparison-card { background: white; }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar navbar-glass" id="mainNavbar">
+        <div class="container-fluid px-4">
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="/" class="brand-logo">
+              <span class="logo-dot"></span>
+              <strong>DermaCare AI</strong>
+            </a>
+            <nav class="nav-links d-none d-lg-flex align-items-center gap-4">
+              <a href="/">Home</a>
+              <a href="/history">History</a>
+              <a href="/progress" style="color: var(--accent-color);">Progress Tracker</a>
+              <a href="/about">About</a>
+            </nav>
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button id="themeToggle" class="theme-toggle btn btn-sm btn-glow"><i class="fas fa-moon"></i></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="progress-page">
+        <div class="container-lg">
+          <div class="text-center mb-5" data-aos="fade-up">
+            <p class="eyebrow">AI Skin Progress Tracker</p>
+            <h1 class="display-6 fw-bold">Monitor Your Healing Journey</h1>
+            <p class="text-muted">Track how your skin condition is evolving over time based on AI confidence analysis.</p>
+          </div>
+
+          {% if unique_diseases %}
+          <div class="row justify-content-center mb-5" data-aos="fade-up">
+            <div class="col-md-6 col-lg-5">
+              <div class="glass-panel p-3 text-center">
+                <label for="trackSelect" class="form-label small text-muted text-uppercase fw-bold mb-2">Select Condition to Track</label>
+                <form action="/progress" method="GET">
+                  <div class="input-group">
+                    <select id="trackSelect" name="track" class="form-select" style="background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-color);" onchange="this.form.submit()">
+                      <option value="all" {% if not track_disease or track_disease == 'all' %}selected{% endif %}>Show All Scans (Chronological)</option>
+                      {% for disease in unique_diseases %}
+                        <option value="{{ disease }}" {% if track_disease == disease %}selected{% endif %}>{{ disease }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          {% if comparison %}
+          <div class="row justify-content-center mb-5" data-aos="fade-up" data-aos-delay="100">
+            <div class="col-lg-8">
+              <div class="comparison-card position-relative">
+                <h4 class="mb-4">Condition Analysis: 
+                  <span class="text-primary">
+                    {% if comparison.same_disease %}
+                      {{ comparison.latest.disease }}
+                    {% else %}
+                      Latest Scan
+                    {% endif %}
+                  </span>
+                </h4>
+                <div class="row g-4 align-items-center">
+                  <div class="col-md-5">
+                    <div class="comparison-box">
+                      <p class="small text-muted mb-2">Previous ({{ comparison.previous.date }})</p>
+                      <img src="/{{ comparison.previous.image_path }}" class="comparison-img">
+                      {% if not comparison.same_disease %}<h6 class="mt-2 mb-1 text-warning">{{ comparison.previous.disease }}</h6>{% endif %}
+                      <h5 class="mb-0">{{ comparison.previous.confidence }}% Score</h5>
+                    </div>
+                  </div>
+                  <div class="col-md-2 text-center">
+                    <i class="fas fa-arrow-right fa-2x text-muted opacity-50 d-none d-md-inline"></i>
+                    <i class="fas fa-arrow-down fa-2x text-muted opacity-50 d-inline d-md-none my-3"></i>
+                  </div>
+                  <div class="col-md-5">
+                    <div class="comparison-box">
+                      <p class="small text-muted mb-2">Latest ({{ comparison.latest.date }})</p>
+                      <img src="/{{ comparison.latest.image_path }}" class="comparison-img">
+                      {% if not comparison.same_disease %}<h6 class="mt-2 mb-1 text-warning">{{ comparison.latest.disease }}</h6>{% endif %}
+                      <h5 class="mb-0">{{ comparison.latest.confidence }}% Score</h5>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="mt-4">
+                  <div class="status-badge status-{{ comparison.badge_class }}">
+                    {{ comparison.status }}
+                    {% if comparison.same_disease %}
+                        <span class="small font-weight-normal opacity-75 ms-2">({{ comparison.diff }}% Diff)</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="row justify-content-center" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-lg-8">
+              <h5 class="mb-4">Prediction Timeline</h5>
+              {% if timeline %}
+                {% for item in timeline %}
+                <div class="timeline-card">
+                  <img src="/{{ item.image_path }}" class="timeline-img" alt="Skin image">
+                  <div class="flex-grow-1">
+                    <h6 class="mb-1">{{ item.disease }}</h6>
+                    <p class="mb-0 small text-muted">Confidence: {{ item.confidence }}%</p>
+                  </div>
+                  <div class="text-end text-muted small">
+                    <div class="fw-bold">{{ item.date }}</div>
+                    <div>{{ item.time }}</div>
+                  </div>
+                </div>
+                {% endfor %}
+              {% else %}
+                <div class="text-center py-5 glass-panel">
+                  <i class="fas fa-history py-3 text-muted" style="font-size: 3rem; opacity: 0.5;"></i>
+                  <p class="mb-0">No history found to track. Upload images to start building your timeline!</p>
+                  <a href="/" class="btn btn-primary mt-3">Start Detection</a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>
+

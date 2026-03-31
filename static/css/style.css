@@ -21,11 +21,38 @@
 body.light-mode {
   --bg-color: #f8fafc;
   --surface-color: rgba(255, 255, 255, 0.7);
-  --card-color: rgba(255, 255, 255, 0.8);
-  --border-color: rgba(110, 130, 255, 0.1);
+  --card-color: rgba(255, 255, 255, 0.9);
+  --border-color: rgba(110, 130, 255, 0.2);
   --text-main: #1e293b;
-  --text-muted: #64748b;
-  --shadow: 0 10px 30px rgba(110, 130, 255, 0.1);
+  --text-muted: #475569;
+  --shadow: 0 10px 30px rgba(110, 130, 255, 0.08);
+}
+
+body.light-mode .hero-backdrop {
+  opacity: 0.3;
+  filter: blur(100px);
+}
+
+body.light-mode h1 {
+  background: linear-gradient(135deg, var(--accent-color) 0%, #0f172a 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.light-mode .eyebrow {
+  color: #4f46e5;
+  text-shadow: none;
+}
+
+body.light-mode .btn-outline-light {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+body.light-mode .btn-outline-light:hover {
+  background: var(--accent-color);
+  color: white;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,6 +63,21 @@ body {
   font-family: var(--font-main);
   transition: background-color 0.4s ease, color 0.4s ease;
   overflow-x: hidden;
+}
+
+/* Ensure visibility in result page glass cards and alerts */
+.result-page,
+.glass-panel,
+.result-panel,
+.cards-grid .info-card,
+.result-text,
+.result-hero,
+.result-title,
+.meter-summary,
+.risk-pill,
+.badge,
+.alert {
+  color: #f8fafc !important;
 }
 
 .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
@@ -65,7 +107,7 @@ body {
   z-index: -1;
 }
 .eyebrow { color: var(--accent-color); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; margin-bottom: 1rem; }
-h1 { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; background: linear-gradient(135deg, #fff 40%, var(--accent-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+h1 { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; background: linear-gradient(135deg, #fff 40%, var(--accent-color)); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .lead { font-size: 1.1rem; color: var(--text-muted); max-width: 500px; }
 .hero-image { width: 100%; border-radius: 30px; border: 1px solid var(--border-color); box-shadow: var(--shadow); }
 .glow-ring { position: relative; }
@@ -158,6 +200,7 @@ h1 { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem;
 
 .stat-card h3 { 
   background: linear-gradient(135deg, #fff 40%, var(--accent-color)); 
+  background-clip: text; 
   -webkit-background-clip: text; 
   -webkit-text-fill-color: transparent; 
 }
@@ -205,4 +248,176 @@ h1 { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem;
 @media (max-width: 576px) {
   h1 { font-size: 2.4rem; }
   .glass-panel { padding: 25px; }
+}
+
+/* Premium Feature Cards */
+.feature-card-premium {
+  background: var(--card-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card-premium:hover {
+  transform: translateY(-12px);
+  background: rgba(110, 130, 255, 0.08);
+  border-color: var(--accent-color);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px var(--accent-glow);
+}
+
+.feature-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(110, 130, 255, 0.1);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: var(--accent-color);
+  margin: 0 auto;
+  transition: 0.3s;
+}
+
+.feature-card-premium:hover .feature-icon {
+  background: var(--accent-color);
+  color: white;
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.feature-card-premium p {
+  color: #cbd5e1 !important;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+/* Symptom Checklist */
+.symptom-item {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 15px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+  user-select: none;
+}
+
+.symptom-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--accent-color);
+}
+
+.symptom-item input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkmark {
+  height: 22px;
+  width: 22px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--border-color);
+  border-radius: 6px;
+  margin-right: 15px;
+  position: relative;
+  transition: 0.3s;
+}
+
+.symptom-item:hover input ~ .checkmark {
+  border-color: var(--accent-color);
+}
+
+.symptom-item input:checked ~ .checkmark {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+  left: 7px;
+  top: 3px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.symptom-item input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.symptom-item .label-text {
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+/* Custom Accordion */
+.custom-accordion .accordion-item {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 10px;
+}
+
+.custom-accordion .accordion-button {
+  background: transparent;
+  color: var(--text-main);
+  padding: 20px 0;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+.custom-accordion .accordion-button:not(.collapsed) {
+  color: var(--accent-color);
+}
+
+.custom-accordion .accordion-button::after {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.custom-accordion .accordion-body {
+  padding: 0 0 20px 0;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+body.light-mode .custom-accordion .accordion-body {
+  color: #475569;
+}
+
+body.light-mode .feature-card-premium {
+  background: white;
+  border-color: rgba(110, 130, 255, 0.15);
+}
+
+body.light-mode .symptom-item {
+  background: white;
+  border-color: rgba(110, 130, 255, 0.15);
+}
+
+body.light-mode .symptom-item .label-text {
+  color: var(--text-main);
+}
+
+body.light-mode .checkmark {
+  background-color: #f1f5f9;
+}
+
+body.light-mode .custom-accordion .accordion-button {
+  color: var(--text-main);
+}
+
+body.light-mode .feature-card-premium p {
+  color: #475569 !important;
 }

@@ -32,6 +32,8 @@
             <nav class="nav-links d-none d-lg-flex align-items-center gap-4">
               <a href="/">Home</a>
               <a href="/history">History</a>
+              <a href="/progress">Progress Tracker</a>
+              <a href="/about">About</a>
             </nav>
             <div class="nav-actions d-flex align-items-center gap-3">
               <button id="themeToggle" class="theme-toggle btn btn-sm btn-glow"><i class="fas fa-moon"></i></button>
@@ -53,21 +55,27 @@
                   </div>
                   <div class="badge-group mt-3 d-flex gap-2">
                     <span class="badge bg-soft" style="background: rgba(255,255,255,0.05);">AI Analysis</span>
-                    <span class="badge bg-soft" style="background: rgba(255,255,255,0.05);">34-Class Model</span>
+                    {% if is_optimized %}
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="padding: 5px 10px; border-radius: 6px;">
+                      <i class="fas fa-magic me-1"></i> AI Optimized
+                    </span>
+                    {% endif %}
+                    <span class="badge bg-soft" style="background: rgba(255,255,255,0.05);">{{ active_model }}</span>
                   </div>
                 </div>
               </div>
               <div class="col-lg-7" data-aos="fade-left">
                 <div class="glass-panel result-panel text-center">
                   {% if is_rejected %}
-                    <div class="py-5" data-aos="zoom-in">
-                      <div class="mb-4">
-                        <i class="fas fa-exclamation-circle text-danger" style="font-size: 4rem; opacity: 0.8;"></i>
+                    <div class="py-5 text-center" data-aos="zoom-in">
+                      <div class="alert alert-danger d-inline-block text-start" role="alert" style="max-width: 500px; border-radius: 12px; border-left: 5px solid var(--danger);">
+                        <h4 class="alert-heading fw-bold mb-2">
+                          <i class="fas fa-exclamation-triangle me-2"></i>{{ prediction }}
+                        </h4>
+                        <p class="mb-0">{{ recommendation }}</p>
                       </div>
-                      <h1 class="display-6 fw-bold mb-3">Not a Skin Disease</h1>
-                      <p class="text-muted lead mb-4">{{ recommendation }}</p>
-                      <div class="d-flex justify-content-center gap-3">
-                        <a href="/" class="btn btn-primary btn-xl glow-btn">Try New Image</a>
+                      <div class="mt-4">
+                        <a href="/" class="btn btn-primary btn-xl glow-btn"><i class="fas fa-camera me-2"></i>Upload New Image</a>
                       </div>
                     </div>
                   {% else %}
@@ -101,26 +109,34 @@
                     </div>
                     <div class="cards-grid mt-4 text-start">
                       <div class="info-card" id="suggestionCard" data-aos="fade-up" data-aos-delay="100">
-                        <h5>Smart Recommendation</h5>
-                        <p id="suggestionText">{{ recommendation }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <h5 class="mb-0">Smart Recommendation</h5>
+                          {% if skin_type %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25" style="padding: 4px 8px; border-radius: 4px; font-size: 0.70rem;">
+                              {{ skin_type }} Skin
+                            </span>
+                          {% endif %}
+                        </div>
+                        <p id="suggestionText" class="mb-0">{{ routine.recommendation }}</p>
                       </div>
                       <div class="info-card" id="precautionCard" data-aos="fade-up" data-aos-delay="150">
                         <h5>Precautions</h5>
-                        <p id="precautionText">Review safety tips for this condition.</p>
+                        <p id="precautionText" class="mb-0">{{ routine.precaution }}</p>
                       </div>
                       <div class="info-card" id="routineCard" data-aos="fade-up" data-aos-delay="200">
                         <h5>Skincare Routine</h5>
-                        <p id="routineText">Follow a gentle skincare plan.</p>
+                        <p id="routineText" class="mb-0">{{ routine.routine }}</p>
                       </div>
                       <div class="info-card" id="dietCard" data-aos="fade-up" data-aos-delay="250">
                         <h5>Diet Suggestion</h5>
-                        <p id="dietText">Support your skin with healthy foods.</p>
+                        <p id="dietText" class="mb-0">{{ routine.diet }}</p>
                       </div>
                     </div>
                     <div class="result-actions mt-4 d-flex flex-wrap gap-3">
                       <a target="_blank" href="https://www.google.com/maps/search/dermatologist+near+me" class="btn btn-primary btn-xl glow-btn">
                         <i class="fas fa-map-marker-alt me-2"></i>Find Specialist
                       </a>
+                      <a href="/progress" class="btn btn-outline-light btn-xl" style="border-radius:100px; padding: 12px 25px;"><i class="fas fa-chart-line me-2"></i>Track Progress</a>
                       <a href="/" class="btn btn-soft">Analyze New Image</a>
                     </div>
                   {% endif %}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About | DermaCare AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+      .about-page { padding-top: 100px; padding-bottom: 60px; min-height: 80vh; }
+      .about-card { background: var(--card-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 40px; margin-bottom: 30px; }
+      .about-icon { font-size: 2.5rem; color: var(--accent-color); margin-bottom: 20px; }
+      .disclaimer-box { background: rgba(248, 113, 113, 0.1); border-left: 4px solid var(--danger); padding: 20px; border-radius: 8px; margin-top: 30px; }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar navbar-glass" id="mainNavbar">
+        <div class="container-fluid px-4">
+          <div class="d-flex align-items-center justify-content-between">
+            <a href="/" class="brand-logo">
+              <span class="logo-dot"></span>
+              <strong>DermaCare AI</strong>
+            </a>
+            <nav class="nav-links d-none d-lg-flex align-items-center gap-4">
+              <a href="/">Home</a>
+              <a href="/history">History</a>
+              <a href="/progress">Progress Tracker</a>
+              <a href="/about" style="color: var(--accent-color);">About</a>
+            </nav>
+            <div class="nav-actions d-flex align-items-center gap-3">
+              <button id="themeToggle" class="theme-toggle btn btn-sm btn-glow"><i class="fas fa-moon"></i></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="about-page">
+        <div class="container-lg">
+          <div class="text-center mb-5" data-aos="fade-up">
+            <p class="eyebrow">Discover Our Mission</p>
+            <h1 class="display-6 fw-bold">About DermaCare AI</h1>
+            <p class="text-muted lead">Bridging the gap between advanced artificial intelligence and specialized dermatological care.</p>
+          </div>
+
+          <div class="row justify-content-center">
+            <div class="col-lg-8" data-aos="fade-up" data-aos-delay="100">
+              <div class="about-card glass-panel text-start">
+                <i class="fas fa-microchip about-icon"></i>
+                <h3 class="mb-3 fw-bold">How The AI Works</h3>
+                <p class="text-muted" style="line-height: 1.8;">
+                  DermaCare AI utilizes a sophisticated Convolutional Neural Network (CNN) based on the MobileNetV2 architecture. Our model has been extensively fine-tuned using Transfer Learning to recognize morphological patterns, textures, and color variances unique to dozens of distinct skin diseases ranging from common acne to severe lesions.
+                </p>
+                <p class="text-muted" style="line-height: 1.8;">
+                  When you upload an image, the system automatically applies smart contrast and brightness optimizations before passing it through the neural network. The AI then computes a probabilistic confidence score, comparing your image against thousands of clinical references to output the top localized predictions.
+                </p>
+
+                <hr class="my-5" style="border-color: var(--border-color); opacity: 0.5;">
+
+                <i class="fas fa-shield-heart about-icon text-success"></i>
+                <h3 class="mb-3 fw-bold">Personalized Care</h3>
+                <p class="text-muted" style="line-height: 1.8;">
+                  Beyond raw predictions, DermaCare provides context-aware guidance. By specifying your skin profile (e.g., Oily, Dry, Combination), the backend actively builds a custom, targeted skincare routine, avoiding generic and potentially harmful "one-size-fits-all" treatments.
+                </p>
+
+                <div class="disclaimer-box shadow-sm mt-5">
+                  <div class="d-flex gap-3">
+                    <i class="fas fa-exclamation-triangle text-danger mt-1 fs-5"></i>
+                    <div>
+                      <h5 class="text-danger mb-1 fw-bold">Medical Disclaimer</h5>
+                      <p class="mb-0 text-muted small" style="line-height: 1.6;">
+                        DermaCare AI is an advanced informational screening tool designed to assist with early detection and monitoring. <strong>It does not provide professional medical diagnoses.</strong> Artificial Intelligence can produce false positives and false negatives based on image lighting, angle, and camera quality. Always consult a certified dermatologist or healthcare provider before beginning treatment or if you have concerns about a skin anomaly.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+              
+              <div class="text-center mt-4">
+                <a href="/" class="btn btn-primary btn-lg glow-btn"><i class="fas fa-camera me-2"></i> Try DermaCare Now</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  </body>
+</html>
